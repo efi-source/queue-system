@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מערכת תורים - דף הבית</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Rubik', sans-serif; }</style>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-xl w-full bg-white rounded-3xl shadow-xl border border-gray-100 p-8 text-center">
+        
+        <!-- כותרת ראשית -->
+        <div class="mb-8">
+            <span class="text-4xl">📢</span>
+            <h1 class="text-3xl font-black text-gray-800 mt-3">מערכת התורים שלך</h1>
+            <p class="text-sm text-gray-500 mt-1">לוח בקרה מרכזי לגישה מהירה</p>
+        </div>
+
+        <!-- רשימת הקישורים -->
+        <div class="space-y-6">
+            
+            <!-- כרטיס 1: מסך הניהול -->
+            <div class="bg-blue-50/50 border border-blue-100 p-5 rounded-2xl text-right">
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <h2 class="font-bold text-blue-900 text-lg">פנל מנהל (Manage)</h2>
+                        <p class="text-xs text-blue-700">להוספת לקוחות, מעקב זמנים, עריכה וקריאה לבא בתור.</p>
+                    </div>
+                    <span class="bg-blue-100 text-blue-800 text-xs px-2.5 py-1 rounded-full font-bold">מנהל</span>
+                </div>
+                
+                <div class="flex gap-2 mt-4">
+                    <a href="manage.html" target="_blank" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-center font-bold py-2.5 px-4 rounded-xl transition text-sm flex items-center justify-center gap-1.5">
+                        <span>פתח מסך</span> ↗️
+                    </a>
+                    <button onclick="copyLink('manage.html', this)" class="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 font-medium py-2.5 px-4 rounded-xl transition text-sm flex items-center justify-center gap-1">
+                        <span>העתק קישור</span> 📋
+                    </button>
+                </div>
+            </div>
+
+            <!-- כרטיס 2: מסך התצוגה -->
+            <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl text-right text-white">
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <h2 class="font-bold text-blue-400 text-lg">לוח תצוגה לקהל (Display)</h2>
+                        <p class="text-xs text-slate-400">להקרנה בטלוויזיה או טאבלט. מקפיץ התראה ומשמיע פעמון קריאה.</p>
+                    </div>
+                    <span class="bg-slate-800 text-slate-300 text-xs px-2.5 py-1 rounded-full font-bold">לקוחות</span>
+                </div>
+                
+                <div class="flex gap-2 mt-4">
+                    <a href="display.html" target="_blank" class="flex-1 bg-green-600 hover:bg-green-700 text-white text-center font-bold py-2.5 px-4 rounded-xl transition text-sm flex items-center justify-center gap-1.5">
+                        <span>פתח מסך</span> ↗️
+                    </a>
+                    <button onclick="copyLink('display.html', this)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium py-2.5 px-4 rounded-xl transition text-sm flex items-center justify-center gap-1">
+                        <span>העתק קישור</span> 📋
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <p class="text-xs text-gray-400 mt-8">efi-source © כל הזכויות שמורות</p>
+    </div>
+
+    <script>
+        // פונקציה להעתקת הקישור המלא באופן דינמי (עובד גם במחשב וגם בנייד)
+        function copyLink(fileName, buttonElement) {
+            // בניית הכתובת המלאה לפי המקום שבו האתר רץ כרגע
+            const currentUrl = window.location.href;
+            const baseUrl = currentUrl.substring(0, currentUrl.lastIndexOf('/') + 1);
+            const fullUrl = baseUrl + fileName;
+
+            // העתקה ללוח ה-Clipboard
+            navigator.clipboard.writeText(fullUrl).then(() => {
+                // שינוי עיצוב הכפתור זמנית כדי לתת אישור ויזואלי שהועתק
+                const originalText = buttonElement.innerHTML;
+                buttonElement.innerHTML = 'הועתק! ✓';
+                buttonElement.classList.add('bg-green-50', 'text-green-600', 'border-green-200');
+                
+                setTimeout(() => {
+                    buttonElement.innerHTML = originalText;
+                    buttonElement.classList.remove('bg-green-50', 'text-green-600', 'border-green-200');
+                }, 2000);
+            }).catch(err => {
+                alert('שגיאה בהעתקת הקישור: ' + err);
+            });
+        }
+    </script>
+</body>
+</html>
