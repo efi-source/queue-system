@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ניהול תורים מתקדם - פנל מנהל</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Rubik', sans-serif; }</style>
+</head>
+<body class="bg-gray-50 min-h-screen p-4 md:p-8">
+    <div class="max-w-6xl mx-auto">
+        
+        <!-- כותרת ראשית -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 border-b pb-4 gap-4">
+            <div>
+                <h1 class="text-3xl font-black text-blue-600">ניהול תור פעיל</h1>
+                <p class="text-sm text-gray-500 mt-1">מערכת ניהול, מדידת זמנים וסטטיסטיקה</p>
+            </div>
+            <button onclick="resetAll()" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-4 py-2 rounded-xl transition self-end md:self-auto">איפוס כל המערכת ⚠️</button>
+        </div>
+
+        <!-- כרטיסי מידע וסטטיסטיקה מהירה -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200 flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm">ממתינים כרגע בתור</p>
+                    <h3 id="statWaitingCount" class="text-3xl font-black text-blue-600 mt-1">0</h3>
+                </div>
+                <div class="bg-blue-50 p-3 rounded-xl text-2xl">👥</div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200 flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm">סה"כ ביקרו היום במערכת</p>
+                    <h3 id="statTotalToday" class="text-3xl font-black text-gray-800 mt-1">0</h3>
+                </div>
+                <div class="bg-gray-50 p-3 rounded-xl text-2xl">📊</div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200 flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm">זמן המתנה ממוצע (למי שסיים)</p>
+                    <h3 id="statAvgWaitTime" class="text-3xl font-black text-green-600 mt-1">0 דק'</h3>
+                </div>
+                <div class="bg-green-50 p-3 rounded-xl text-2xl">⏱️</div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- עמודה ימנית: הוספה וניהול הלקוח הנוכחי -->
+            <div class="space-y-6">
+                <!-- קוביית הוספת לקוח -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200">
+                    <h2 class="font-bold text-gray-800 mb-4 text-lg">הוספת לקוח חדש</h2>
+                    <div class="space-y-3">
+                        <input type="text" id="custName" placeholder="שם הלקוח..." class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <button onclick="add()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl transition">הוסף לתור</button>
+                    </div>
+                </div>
+
+                <!-- קוביית הלקוח הנוכחי בטיפול -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200">
+                    <h2 class="font-bold text-gray-800 mb-4 text-lg">עכשיו בטיפול</h2>
+                    <div id="currentServingBox" class="text-center p-4 rounded-xl mb-4 bg-gray-50">
+                        <!-- יוזן דינמית -->
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="recallCurrent()" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 rounded-xl text-sm transition">
+                            קרא שוב 📢
+                        </button>
+                        <button onclick="finishCurrent()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 rounded-xl text-sm transition">
+                            סיום טיפול ✅
+                        </button>
+                    </div>
+                </div>
+
+                <!-- כפתור קריאה לבא בתור בסדר הרגיל -->
+                <button onclick="callNext()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-black py-5 px-4 rounded-2xl text-xl transition shadow-md flex flex-col items-center justify-center gap-1">
+                    <span>קרא לבא בתור (לפי הסדר) 📢</span>
+                    <span class="text-xs font-normal opacity-80">ימשוך את הראשון בתור</span>
+                </button>
+            </div>
+
+            <!-- עמודה שמאלית: רשימת הממתינים הפעילה -->
+            <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">רשימת הממתינים בתור</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="border-b border-gray-200 text-gray-500 text-sm">
+                                <th class="pb-3 font-medium">#</th>
+                                <th class="pb-3 font-medium">שם הלקוח</th>
+                                <th class="pb-3 font-medium text-center">זמן המתנה</th>
+                                <th class="pb-3 font-medium text-left">פעולות</th>
+                            </tr>
+                        </thead>
+                        <tbody id="queueTable" class="divide-y divide-gray-100 text-gray-700">
+                            <!-- יוזן דינמית -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- דוח פעילות יומי מפורט -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
+            
+            <!-- גרף עומס שעות קטן -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+                <h2 class="text-lg font-bold text-gray-800 mb-4">עומס הגעות לפי שעות</h2>
+                <div id="hourlyChart" class="flex items-end justify-between h-32 pt-4 px-2 border-b border-gray-100">
+                    <!-- עמודות הגרף יוזנו כאן דינמית -->
+                </div>
+                <div class="flex justify-between text-[10px] text-gray-400 mt-2 px-1">
+                    <span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span>
+                </div>
+            </div>
+
+            <!-- טבלת היסטוריית תורים שנקראו -->
+            <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+                <h2 class="text-lg font-bold text-gray-800 mb-4 flex justify-between items-center">
+                    <span>היסטוריית תורים שנקראו / הסתיימו</span>
+                    <span id="historyCount" class="text-sm font-normal text-gray-500 bg-gray-100 px-3 py-1 rounded-full">0 לקוחות</span>
+                </h2>
+                <div class="overflow-x-auto max-h-[300px] overflow-y-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="border-b border-gray-200 text-gray-500 text-sm">
+                                <th class="pb-3 font-medium">שם הלקוח</th>
+                                <th class="pb-3 font-medium">זמן רישום</th>
+                                <th class="pb-3 font-medium">סך זמן המתנה</th>
+                                <th class="pb-3 font-medium text-left">פעולות</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTable" class="divide-y divide-gray-100 text-gray-700">
+                            <!-- יוזן דינמית -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        // טעינת הנתונים מהזיכרון
+        let queue = JSON.parse(localStorage.getItem('queue')) || [];
+        let currentServing = JSON.parse(localStorage.getItem('currentServing')) || null;
+        let history = JSON.parse(localStorage.getItem('history')) || [];
+
+        function save() {
+            localStorage.setItem('queue', JSON.stringify(queue));
+            localStorage.setItem('currentServing', JSON.stringify(currentServing));
+            localStorage.setItem('history', JSON.stringify(history));
+            render();
+        }
+
+        // פונקציה לחישוב ההפרש בדקות בין שני תאריכי מילישניות
+        function calculateDiffMinutes(startTimeMs, endTimeMs) {
+            const diffMs = endTimeMs - startTimeMs;
+            const diffMins = Math.floor(diffMs / 60000);
+            return diffMins < 0 ? 0 : diffMins;
+        }
+
+        // תרגום פורמט זמן קריא לטובת המנהל
+        function getWaitTimeText(joinedTimestamp) {
+            const now = Date.now();
+            const totalSeconds = Math.floor((now - joinedTimestamp) / 1000);
+            const minutes = Math.floor(totalSeconds / 60);
+            
+            if (minutes === 0) {
+                return `פחות מדקה`;
+            }
+            return `${minutes} דקות`;
+        }
+
+        function render() {
+            const nowTimestamp = Date.now();
+
+            // 1. רישום תור הממתינים
+            const tbody = document.getElementById('queueTable');
+            tbody.innerHTML = '';
+            if (queue.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center py-8 text-gray-400 text-sm">אין ממתינים כרגע בתור</td></tr>`;
+            } else {
+                queue.forEach((item, index) => {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-gray-50/50 transition-colors";
+                    
+                    // חישוב זמן המתנה נוכחי
+                    const waitTimeText = getWaitTimeText(item.timestamp);
+
+                    tr.innerHTML = `
+                        <td class="py-4 text-sm font-bold text-gray-400">${index + 1}</td>
+                        <td class="py-4 font-medium text-gray-900">${item.name}</td>
+                        <td class="py-4 text-center text-sm"><span class="bg-blue-50 text-blue-700 px-2.5 py-1 rounded-lg font-medium">${waitTimeText}</span></td>
+                        <td class="py-4 text-left flex justify-end gap-2">
+                            <button onclick="skipAndCall(${index})" class="bg-blue-50 hover:bg-blue-100 text-blue-600 px-3 py-1 rounded-lg text-sm font-bold transition">דלג / קרא לו 📢</button>
+                            <button onclick="editItem(${index})" class="text-gray-500 hover:text-gray-700 text-sm font-medium">ערוך ✏️</button>
+                            <button onclick="removeItem(${index})" class="text-red-500 hover:text-red-700 text-sm font-medium">מחק 🗑️</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            // 2. עדכון קוביית "עכשיו בטיפול"
+            const currentBox = document.getElementById('currentServingBox');
+            if (currentServing) {
+                currentBox.innerHTML = `
+                    <p class="text-2xl font-black text-blue-600">${currentServing.name}</p>
+                    <p class="text-xs text-gray-400 mt-1">נרשם ב- ${currentServing.time}</p>
+                `;
+            } else {
+                currentBox.innerHTML = `
+                    <p class="text-gray-400 text-sm font-medium">אין לקוח פעיל בטיפול</p>
+                `;
+            }
+
+            // 3. עדכון טבלת היסטוריה
+            const historyBody = document.getElementById('historyTable');
+            document.getElementById('historyCount').innerText = `${history.length} לקוחות`;
+            historyBody.innerHTML = '';
+            if (history.length === 0) {
+                historyBody.innerHTML = `<tr><td colspan="4" class="text-center py-8 text-gray-400 text-sm">ההיסטוריה ריקה</td></tr>`;
+            } else {
+                history.forEach((item, index) => {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-gray-50/50 transition-colors";
+                    
+                    // חישוב סך הכל זמן שהמתין בפועל
+                    const actualWaitMinutes = calculateDiffMinutes(item.timestamp, item.calledTimestamp || Date.now());
+                    const actualWaitText = `${actualWaitMinutes} דק'`;
+
+                    tr.innerHTML = `
+                        <td class="py-4 font-medium text-gray-900">${item.name}</td>
+                        <td class="py-4 text-sm text-gray-500">${item.time}</td>
+                        <td class="py-4 text-sm text-green-600 font-medium">${actualWaitText}</td>
+                        <td class="py-4 text-left space-x-2 space-x-reverse">
+                            <button onclick="recallFromHistory(${index})" class="text-yellow-600 hover:text-yellow-800 text-sm font-medium">קרא שוב 📢</button>
+                            <button onclick="requeueFromHistory(${index})" class="text-blue-600 hover:text-blue-800 text-sm font-medium">החזר לתור ↩️</button>
+                            <button onclick="removeFromHistory(${index})" class="text-red-500 hover:text-red-750 text-sm font-medium">מחק 🗑️</button>
+                        </td>
+                    `;
+                    historyBody.appendChild(tr);
+                });
+            }
+
+            // 4. עדכון סטטיסטיקה מהירה ודוחות
+            updateReports();
+        }
+
+        // עדכון דוחות סטטיסטיים וגרפים
+        function updateReports() {
+            // כמות ממתינים כרגע
+            document.getElementById('statWaitingCount').innerText = queue.length;
+
+            // סה"כ אנשים שעברו היום במערכת
+            const totalCount = queue.length + (currentServing ? 1 : 0) + history.length;
+            document.getElementById('statTotalToday').innerText = totalCount;
+
+            // חישוב זמן המתנה ממוצע של אלה שקיבלו שירות (עברו להיסטוריה)
+            let totalWaitMinutes = 0;
+            let finishedCount = 0;
+
+            history.forEach(item => {
+                if (item.calledTimestamp) {
+                    totalWaitMinutes += calculateDiffMinutes(item.timestamp, item.calledTimestamp);
+                    finishedCount++;
+                }
+            });
+
+            const avgWait = finishedCount > 0 ? Math.round(totalWaitMinutes / finishedCount) : 0;
+            document.getElementById('statAvgWaitTime').innerText = `${avgWait} דק'`;
+
+            // בניית גרף עומסים פשוט לפי שעות
+            renderHourlyChart();
+        }
+
+        // הדמיית גרף שעות לפי זמני ההרשמה של הלקוחות
+        function renderHourlyChart() {
+            const chartDiv = document.getElementById('hourlyChart');
+            chartDiv.innerHTML = '';
+
+            // חלוקת היום ל-8 מקטעי שעות עיקריים (מ-8 בבוקר עד 10 בלילה, מרווחים של שעתיים)
+            const hourSegments = [8, 10, 12, 14, 16, 18, 20, 22];
+            const segmentCounts = new Array(hourSegments.length).fill(0);
+
+            // איסוף כלל הלקוחות שנרשמו (ממתינים, נוכחי והיסטוריה)
+            const allClients = [...queue, ...history];
+            if (currentServing) allClients.push(currentServing);
+
+            allClients.forEach(client => {
+                // המרה של שעת הטקסט לשעה מספרית (לדוגמה '14:32:01' -> 14)
+                if (client.time) {
+                    const hour = parseInt(client.time.split(':')[0], 10);
+                    // שיוך למקטע המתאים
+                    for (let i = 0; i < hourSegments.length; i++) {
+                        if (hour >= hourSegments[i] && (i === hourSegments.length - 1 || hour < hourSegments[i+1])) {
+                            segmentCounts[i]++;
+                            break;
+                        }
+                    }
+                }
+            });
+
+            // מציאת ערך מקסימלי לצורך קביעת הגובה היחסי
+            const maxVal = Math.max(...segmentCounts, 1);
+
+            // בנייה דינמית של העמודות
+            hourSegments.forEach((hour, idx) => {
+                const count = segmentCounts[idx];
+                const heightPercentage = (count / maxVal) * 100;
+
+                const col = document.createElement('div');
+                col.className = "flex flex-col items-center flex-1 group relative";
+                col.innerHTML = `
+                    <!-- בועת טקסט מעל העמודה במעבר עכבר -->
+                    <span class="absolute bottom-full mb-1 hidden group-hover:block bg-slate-800 text-white text-[10px] px-2 py-1 rounded shadow">
+                        ${count} לקוחות
+                    </span>
+                    <div class="w-4 bg-blue-500 group-hover:bg-blue-600 rounded-t transition-all duration-500" style="height: ${heightPercentage}%"></div>
+                `;
+                chartDiv.appendChild(col);
+            });
+        }
+
+        // הוספת אדם חדש
+        function add() {
+            const input = document.getElementById('custName');
+            const name = input.value.trim();
+            if (name) {
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                queue.push({ 
+                    id: Date.now(), 
+                    name: name, 
+                    time: timeStr,
+                    timestamp: Date.now() // נשמר לצורך חישובי זמנים מדויקים
+                });
+                input.value = '';
+                save();
+            }
+        }
+
+        // פונקציית דילוג: בחירת אדם ספציפי באמצע התור וקריאה אליו מיד
+        function skipAndCall(index) {
+            const chosenUser = queue[index];
+            if (currentServing) {
+                moveToHistory(currentServing); // מעביר את הנוכחי להיסטוריה
+            }
+            // מחיקת הלקוח הספציפי מהמיקום שלו בתור והפיכתו לנוכחי
+            queue.splice(index, 1);
+            currentServing = chosenUser;
+            currentServing.calledTimestamp = Date.now(); // תיעוד שעת קריאה בפועל
+
+            localStorage.setItem('callTrigger', Date.now()); // הפעלת פופ-אפ וצלצול במסך הקהל
+            save();
+        }
+
+        // העברת לקוח נוכחי להיסטוריה
+        function moveToHistory(item) {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            history.unshift({
+                id: item.id,
+                name: item.name,
+                time: item.time,
+                timestamp: item.timestamp,
+                calledTimestamp: item.calledTimestamp || Date.now(), // תיעוד מתי נקרא בפועל
+                finishedAt: timeStr
+            });
+        }
+
+        // קריאה לבא בתור (לפי הסדר הרגיל)
+        function callNext() {
+            if (queue.length > 0) {
+                if (currentServing) {
+                    moveToHistory(currentServing);
+                }
+                currentServing = queue.shift();
+                currentServing.calledTimestamp = Date.now(); // שמירת זמן הקריאה הנוכחי
+
+                localStorage.setItem('callTrigger', Date.now()); // להקפצה במסך השני
+                save();
+            } else {
+                alert('אין אף אחד בתור!');
+            }
+        }
+
+        // קריאה חוזרת ללקוח הנוכחי (למקרה שלא שמע)
+        function recallCurrent() {
+            if (currentServing) {
+                localStorage.setItem('callTrigger', Date.now()); // מפעיל מחדש את ההקפצה והצלצול
+                save();
+            } else {
+                alert('אין לקוח פעיל כרגע לקרוא לו!');
+            }
+        }
+
+        // סיום טיפול ידני
+        function finishCurrent() {
+            if (currentServing) {
+                moveToHistory(currentServing);
+                currentServing = null;
+                save();
+            } else {
+                alert('אין לקוח פעיל בטיפול כרגע');
+            }
+        }
+
+        // קריאה חוזרת למישהו מההיסטוריה
+        function recallFromHistory(index) {
+            const item = history[index];
+            if (currentServing) {
+                moveToHistory(currentServing); // מעבירים את הנוכחי להיסטוריה
+            }
+            history.splice(index, 1); // מוחקים אותו מהמיקום הישן שלו בהיסטוריה
+            currentServing = { 
+                id: item.id, 
+                name: item.name, 
+                time: item.time, 
+                timestamp: item.timestamp,
+                calledTimestamp: Date.now()
+            };
+            localStorage.setItem('callTrigger', Date.now()); // מפעיל הקפצה
+            save();
+        }
+
+        // החזרה לתור מההיסטוריה (מתווסף לסוף התור)
+        function requeueFromHistory(index) {
+            const item = history[index];
+            queue.push({ 
+                id: item.id, 
+                name: item.name, 
+                time: item.time, 
+                timestamp: item.timestamp 
+            });
+            history.splice(index, 1);
+            save();
+        }
+
+        // עריכת שם לקוח בתור
+        function editItem(index) {
+            const newName = prompt("ערוך את שם הלקוח:", queue[index].name);
+            if (newName && newName.trim()) {
+                queue[index].name = newName.trim();
+                save();
+            }
+        }
+
+        // מחיקת לקוח מהתור
+        function removeItem(index) {
+            if (confirm(`להסיר את ${queue[index].name} מהתור?`)) {
+                queue.splice(index, 1);
+                save();
+            }
+        }
+
+        // מחיקת לקוח מההיסטוריה
+        function removeFromHistory(index) {
+            if (confirm(`למחוק את ${history[index].name} מההיסטוריה לצמיתות?`)) {
+                history.splice(index, 1);
+                save();
+            }
+        }
+
+        // איפוס הכל
+        function resetAll() {
+            if (confirm("⚠️ אזהרה: האם אתה בטוח שברצונך לאפס את כל המערכת? כל הממתינים, הנוכחי וההיסטוריה יימחקו לצמיתות!")) {
+                queue = [];
+                currentServing = null;
+                history = [];
+                localStorage.removeItem('callTrigger');
+                save();
+            }
+        }
+
+        document.getElementById('custName').addEventListener('keypress', (e) => { if (e.key === 'Enter') add(); });
+        
+        // טיימר פנימי שמרענן את זמני ההמתנה של כולם על המסך פעם ב-10 שניות מבלי לטעון מחדש
+        setInterval(render, 10000);
+
+        render();
+    </script>
+</body>
+</html>
